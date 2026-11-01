@@ -28,6 +28,8 @@ reading or writing Atlas state. In text mode, `dangling` exits 0 with no finding
 1 with findings, 2 for malformed arguments, or 3 for an error. With `--json`, a written
 reply exits 0; inspect its `ok` field. See [Command line](#command-line).
 
+Follow the [documentation repair case](docs/repair-case.md) to fix a generated broken link and clear stale findings.
+
 > **Definitions and limits.** Orphans have no inbound references; readmes, instructions
 > and logs are exempt. Dangling references have unresolved targets. A doc is stale when
 > the newest source matched by its `docs/impact.yml` rule is newer than the doc.
@@ -341,6 +343,7 @@ and scaling still need human checks; see [Contributing](CONTRIBUTING.md#checks).
 
 - [Documentation index](docs/index.md): every document below in one list.
 - [Using Markdown Atlas](docs/features.md): the flow from first root to the map.
+- [Documentation repair case](docs/repair-case.md): reproduce findings and repairs in a generated workspace.
 - [CLI, index and server reference](docs/contract.md): commands, JSON
   shapes, HTTP routes, and the exact definitions of orphan, dangling, stale
   and cost.
