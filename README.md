@@ -8,6 +8,37 @@ the instruction files each AI coding agent loads when a session starts
 rules). It never edits, moves or renames a
 file.
 
+## Try the CLI from a checkout
+
+From the checkout root, run this synthetic fixture with `python3` and `git`.
+The CLI uses only the Python standard library and needs no Omarchy desktop:
+
+```sh
+python3 -B atlas.py dangling --path "tests/fixtures/cli/root with spaces"
+```
+
+Sample finding (exit status 1):
+
+```text
+root with spaces:docs/guide.md:5	[Missing document](missing.md)
+```
+
+Replace the fixture path with your project directory. `--path` indexes fresh without
+reading or writing Atlas state. In text mode, `dangling` exits 0 with no findings,
+1 with findings, 2 for malformed arguments, or 3 for an error. With `--json`, a written
+reply exits 0; inspect its `ok` field. See [Command line](#command-line).
+
+Follow the [documentation repair case](docs/repair-case.md) to fix a generated broken link and clear stale findings.
+
+> **Definitions and limits.** Orphans have no inbound references; readmes, instructions
+> and logs are exempt. Dangling references have unresolved targets. A doc is stale when
+> the newest source matched by its `docs/impact.yml` rule is newer than the doc.
+> The map must be JSON; missing or invalid maps make staleness unavailable. Dates come
+> from Git commits or filesystem modification times; mixed time sources are unavailable.
+> Instruction tokens are estimated as bytes ÷ 4, not a tokenizer count or a bill.
+> Indexing is read-only and does not validate a document's meaning.
+> See the [definitions](docs/contract.md#definitions) and [impact map example](#stale-files).
+
 Markdown Atlas has three parts that share one index:
 
 - a bar widget whose popup holds search, roots, findings and file facts;
@@ -203,10 +234,7 @@ checks that fit your repository.
 
 ## Stale files
 
-A doc is stale when a source it describes changed after the doc did. Markdown Atlas
-only measures this where you say what each doc depends on, in
-`docs/impact.yml` at the root of a project. Despite its name the file must
-be JSON:
+Example `docs/impact.yml` at the root of a project:
 
 ```json
 {
@@ -218,10 +246,7 @@ be JSON:
 ```
 
 Each rule pairs `source` globs with the `docs` globs that describe them,
-relative to the project root. A doc is stale when the newest file matching
-its rule's `source` is newer than the doc. Without the file, `stale` lists
-the root as unavailable with `impact map absent`; with invalid JSON, with
-`impact map unreadable`. Markdown Atlas never guesses a dependency.
+relative to the project root. Markdown Atlas never guesses a dependency.
 
 ## Instruction cost
 
@@ -249,9 +274,8 @@ Each row leads with the startup total and lists the startup files largest
 first. A second, separate figure counts what those files only mention, plus
 nested instruction files and Claude skills, agents and commands: an agent
 reads those when it needs them, so they are not added to the startup total.
-A file several agents read appears in each of their rows. Tokens are
-estimated as bytes ÷ 4 — an approximation, not a tokenizer count — and
-Markdown Atlas calls no model and needs no account.
+A file several agents read appears in each of their rows. Markdown Atlas
+calls no model and needs no account.
 
 ## What Markdown Atlas reads and writes
 
@@ -307,10 +331,19 @@ your roots and the index; the third removes the link, if you made one.
 
 Try Markdown Atlas on a demo workspace: run `sh scripts/demo-workspace OUT-DIR` and add the four generated projects as roots.
 
+The [check script](scripts/check) runs portable Python and Node test suites, syntax,
+manifest and vendored-library checks; it needs `python3`, `git` and Node.js.
+Native QML lint/format and plugin validation need Omarchy tools and shell sources;
+missing tools are reported as unavailable, or fail the gate with `ATLAS_DESKTOP_CI=1`.
+The [workflow](.github/workflows/check.yml) configures Ubuntu for public CI and an Omarchy
+runner for private CI, without pinning Python or Node versions. Desktop UI, live themes
+and scaling still need human checks; see [Contributing](CONTRIBUTING.md#checks).
+
 ## Documentation
 
 - [Documentation index](docs/index.md): every document below in one list.
 - [Using Markdown Atlas](docs/features.md): the flow from first root to the map.
+- [Documentation repair case](docs/repair-case.md): reproduce findings and repairs in a generated workspace.
 - [CLI, index and server reference](docs/contract.md): commands, JSON
   shapes, HTTP routes, and the exact definitions of orphan, dangling, stale
   and cost.
