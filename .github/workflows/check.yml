@@ -13,7 +13,7 @@ jobs:
     name: check
     runs-on: ${{ github.event.repository.private && fromJSON('["self-hosted", "Linux", "omarchy-atlas"]') || 'ubuntu-latest' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Python, package, QML and reader checks
